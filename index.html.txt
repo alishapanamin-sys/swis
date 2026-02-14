@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spin Wheel Landing</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1b34;
+      --muted:#9fb0d0;
+      --text:#eaf0ff;
+      --accent:#7c5cff;
+      --accent2:#2ee59d;
+      --danger:#ff4d6d;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans Arabic", "Noto Sans", "Helvetica Neue", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(124,92,255,.35), transparent 65%),
+        radial-gradient(900px 500px at 10% 10%, rgba(46,229,157,.22), transparent 60%),
+        linear-gradient(180deg, #070b14, var(--bg) 40%, #070b14 100%);
+      min-height:100vh;
+    }
+    a{color:inherit}
+    .wrap{max-width:1100px; margin:0 auto; padding:28px 18px 70px;}
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; padding:10px 0 24px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:800; letter-spacing:.2px;
+    }
+    .logo{
+      width:38px; height:38px; border-radius:12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 30px rgba(124,92,255,.25);
+    }
+    .pill{
+      font-size:12px; color:var(--muted);
+      border:1px solid rgba(159,176,208,.25);
+      padding:8px 12px; border-radius:999px;
+      background: rgba(255,255,255,.03);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:18px;
+      align-items:stretch;
+    }
+    @media (max-width: 920px){
+      .grid{grid-template-columns: 1fr; }
+    }
+    .card{
+      background: rgba(15,27,52,.8);
+      border: 1px solid rgba(159,176,208,.18);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      overflow:hidden;
+      position:relative;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(900px 240px at 70% -10%, rgba(124,92,255,.22), transparent 65%);
+      pointer-events:none;
+    }
+    .hero{
+      padding:26px 22px 22px;
+    }
+    .kicker{
+      display:inline-flex; gap:8px; align-items:center;
+      font-size:12px; color:var(--muted);
+      border:1px dashed rgba(159,176,208,.25);
+      padding:7px 10px; border-radius:999px;
+      background: rgba(255,255,255,.03);
+    }
+    .kdot{
+      width:8px; height:8px; border-radius:50%;
+      background: var(--accent2);
+      box-shadow: 0 0 0 4px rgba(46,229,157,.12);
+    }
+    h1{
+      margin:14px 0 10px;
+      font-size: clamp(26px, 3.2vw, 44px);
+      line-height:1.15;
+      letter-spacing:.2px;
+    }
+    p{
+      margin:0;
+      color: var(--muted);
+      line-height:1.75;
+      font-size: 15px;
+      max-width: 62ch;
+    }
+    .ctaRow{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top:16px;
+    }
+    .btn{
+      appearance:none; border:0;
+      padding:12px 16px; border-radius: 14px;
+      font-weight:700; cursor:pointer;
+      color: #0a0f1c;
+      background: linear-gradient(135deg, var(--accent2), #b7ffdb);
+      box-shadow: 0 14px 40px rgba(46,229,157,.18);
+      transition: transform .08s ease, filter .15s ease;
+    }
+    .btn:hover{filter:brightness(1.04)}
+    .btn:active{transform: translateY(1px)}
+    .btn.secondary{
+      color: var(--text);
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(159,176,208,.22);
+      box-shadow:none;
+    }
+    .features{
+      display:grid; grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:10px; margin-top:18px;
+    }
+    @media (max-width: 640px){
+      .features{grid-template-columns: 1fr; }
+    }
+    .feat{
+      padding:12px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(159,176,208,.14);
+    }
+    .feat b{display:block; margin-bottom:6px}
+    .wheelBox{
+      padding:18px;
+      display:flex; flex-direction:column; gap:12px;
+    }
+    .wheelTop{
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      padding:4px 2px;
+    }
+    .wheelTop h2{margin:0; font-size:16px}
+    .small{color:var(--muted); font-size:12px}
+    .wheelStage{
+      display:grid; grid-template-columns: 1fr;
+      place-items:center;
+      padding:14px 10px 8px;
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(159,176,208,.14);
+      border-radius: 16px;
+      position:relative;
+    }
+    .pointer{
+      position:absolute;
+      top:8px;
+      width:0; height:0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 18px solid var(--danger);
+      filter: drop-shadow(0 10px 18px rgba(255,77,109,.25));
+    }
+    canvas{max-width: 320px; width: 320px; height: 320px;}
+    .wheelActions{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+    }
+    .result{
+      text-align:center;
+      padding:10px 12px;
+      border-radius: 14px;
+      background: rgba(124,92,255,.10);
+      border:1px solid rgba(124,92,255,.25);
+      color: var(--text);
+      font-weight:700;
+    }
+
+    .form{
+      margin-top: 12px;
+      display:grid; gap:10px;
+      padding:14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(159,176,208,.14);
+    }
+    .row{display:grid; grid-template-columns: 1fr 1fr; gap:10px;}
+    @media (max-width:640px){ .row{grid-template-columns:1fr;} }
+    label{font-size:12px; color:var(--muted)}
+    input{
+      width:100%;
+      margin-top:6px;
+      padding:12px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(159,176,208,.22);
+      background: rgba(10,15,28,.5);
+      color: var(--text);
+      outline:none;
+    }
+    input:focus{border-color: rgba(124,92,255,.55); box-shadow: 0 0 0 4px rgba(124,92,255,.12);}
+    footer{
+      margin-top: 20px;
+      color: rgba(159,176,208,.7);
+      font-size:12px;
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div style="font-size:14px">Spin Wheel</div>
+          <div class="small">Landing Page Template</div>
+        </div>
+      </div>
+      <div class="pill">نسخة HTML فقط — عدّل النصوص براحتك</div>
+    </header>
+
+    <main class="grid">
+      <!-- Left: Hero -->
+      <section class="card">
+        <div class="hero">
+          <div class="kicker"><span class="kdot"></span> حملة تفاعلية • سحب/خصومات • Lead Capture</div>
+          <h1>لف العجلة واربـح مكافأة فورًا 🎉</h1>
+          <p>
+            صفحة هبوط جاهزة + عجلة بسيطة. تقدر تربطها لاحقًا بأي API أو نموذج تسجيل.
+            دلوقتي هنخليها تشتغل بالكامل محليًا كـ HTML.
+          </p>
+
+          <div class="ctaRow">
+            <button class="btn" id="scrollToWheel">ابدأ اللف</button>
+            <button class="btn secondary" id="scrollToForm">سجّل بياناتك</button>
+          </div>
+
+          <div class="features">
+            <div class="feat">
+              <b>سريعة</b>
+              <span class="small">ملف واحد فقط بدون مكتبات.</span>
+            </div>
+            <div class="feat">
+              <b>قابلة للتعديل</b>
+              <span class="small">غيّر الجوائز، الألوان، والنصوص.</span>
+            </div>
+            <div class="feat">
+              <b>جاهزة للربط</b>
+              <span class="small">تقدر تبعت النتيجة لسيرفر لاحقًا.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Wheel + Form -->
+      <aside class="card" id="wheelCard">
+        <div class="wheelBox">
+          <div class="wheelTop">
+            <h2>Spin Wheel Millionaire</h2>
+            <div class="small">محلي • Demo</div>
+          </div>
+
+          <div class="wheelStage">
+            <div class="pointer" aria-hidden="true"></div>
+            <canvas id="wheel" width="320" height="320" aria-label="Spin wheel"></canvas>
+
+            <div class="wheelActions" style="margin-top:10px">
+              <button class="btn" id="spinBtn">لف الآن</button>
+              <button class="btn secondary" id="resetBtn">Reset</button>
+            </div>
+
+            <div class="result" id="result" style="margin-top:10px; width:100%">
+              اضغط "لف الآن" 👆
+            </div>
+          </div>
+
+          <div class="form" id="leadForm">
+            <div class="small" style="text-align:center">
+              (اختياري) سجّل بياناتك علشان نعرض “تسليم الجائزة” كـ Demo
+            </div>
+
+            <div class="row">
+              <div>
+                <label>الاسم</label>
+                <input id="name" placeholder="مثال: محمود" />
+              </div>
+              <div>
+                <label>الموبايل / البريد</label>
+                <input id="contact" placeholder="010... أو email@domain.com" />
+              </div>
+            </div>
+
+            <button class="btn" id="claimBtn">استلم الجائزة</button>
+            <div class="small" id="claimMsg" style="text-align:center"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      © Demo Landing — عدّل المحتوى بحرية. (ملاحظة: ده Template جديد مش نسخة مطابقة لصفحة Brame الأصلية.)
+    </footer>
+  </div>
+
+<script>
+  // ====== Simple spin wheel (self-contained) ======
+  const canvas = document.getElementById("wheel");
+  const ctx = canvas.getContext("2d");
+  const resultEl = document.getElementById("result");
+  const spinBtn = document.getElementById("spinBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const claimBtn = document.getElementById("claimBtn");
+  const claimMsg = document.getElementById("claimMsg");
+
+  const prizes = [
+    { label: "خصم 10%",  weight: 18 },
+    { label: "خصم 20%",  weight: 16 },
+    { label: "شحن مجاني", weight: 14 },
+    { label: "خصم 30%",  weight: 10 },
+    { label: "هدية 🎁",   weight: 8  },
+    { label: "حظ أوفر",  weight: 34 }
+  ];
+
+  // normalize weights
+  const totalW = prizes.reduce((a,p)=>a+p.weight,0);
+  const segments = prizes.map(p => ({...p, p: p.weight/totalW}));
+
+  let angle = -Math.PI / 2; // start pointer at top
+  let spinning = false;
+  let lastPrize = null;
+
+  function drawWheel() {
+    const W = canvas.width, H = canvas.height;
+    const cx = W/2, cy = H/2;
+    const r = Math.min(W,H)/2 - 10;
+
+    ctx.clearRect(0,0,W,H);
+
+    // background ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, r+6, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(255,255,255,.05)";
+    ctx.fill();
+
+    let start = angle;
+    segments.forEach((seg, i) => {
+      const slice = seg.p * Math.PI * 2;
+      const end = start + slice;
+
+      // alternating colors (no external styles)
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,r,start,end);
+      ctx.closePath();
+      ctx.fillStyle = i % 2 === 0 ? "rgba(124,92,255,.55)" : "rgba(46,229,157,.45)";
+      ctx.fill();
+
+      // text
+      const mid = (start + end) / 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(mid);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "rgba(255,255,255,.92)";
+      ctx.font = "700 14px system-ui, -apple-system, Segoe UI, Arial";
+      ctx.fillText(seg.label, r - 12, 6);
+      ctx.restore();
+
+      start = end;
+    });
+
+    // center cap
+    ctx.beginPath();
+    ctx.arc(cx, cy, 44, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(10,15,28,.85)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.12)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(234,240,255,.95)";
+    ctx.font = "800 13px system-ui, -apple-system, Segoe UI, Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("SPIN", cx, cy+5);
+  }
+
+  function pickPrizeByAngle() {
+    // pointer is at -90deg (top). We compute where top points in wheel coordinates.
+    const twoPi = Math.PI*2;
+    // top direction corresponds to angle = -PI/2, but our wheel rotates by `angle`.
+    // Effective "landing" is normalized from 0..2PI from wheel start.
+    const norm = ((-Math.PI/2 - angle) % twoPi + twoPi) % twoPi;
+
+    // map norm to cumulative segments
+    let acc = 0;
+    for (const seg of segments) {
+      const slice = seg.p * twoPi;
+      if (norm >= acc && norm < acc + slice) return seg;
+      acc += slice;
+    }
+    return segments[segments.length - 1];
+  }
+
+  function animateSpin(targetTurns = 6, duration = 3800) {
+    const startTime = performance.now();
+    const startAngle = angle;
+
+    // choose random offset inside a random prize weighted
+    const r = Math.random();
+    let cum = 0;
+    let chosenIndex = 0;
+    for (let i=0;i<segments.length;i++){
+      cum += segments[i].p;
+      if (r <= cum){ chosenIndex = i; break; }
+    }
+
+    // compute target angle so that pointer lands in middle of chosen segment
+    const twoPi = Math.PI*2;
+    const segStart = segments.slice(0, chosenIndex).reduce((a,s)=>a + s.p, 0) * twoPi;
+    const segSize  = segments[chosenIndex].p * twoPi;
+    const segMid   = segStart + segSize/2;
+
+    // We want norm = segMid, where norm = (-PI/2 - angle) mod 2PI
+    // => angle = -PI/2 - segMid (mod 2PI)
+    let desired = -Math.PI/2 - segMid;
+
+    // add turns forward
+    desired += -targetTurns * twoPi; // negative to spin clockwise visually (depends)
+    const endAngle = desired;
+
+    function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+
+    function tick(now){
+      const t = Math.min(1, (now - startTime) / duration);
+      const e = easeOutCubic(t);
+      angle = startAngle + (endAngle - startAngle) * e;
+      drawWheel();
+
+      if (t < 1){
+        requestAnimationFrame(tick);
+      } else {
+        lastPrize = segments[chosenIndex];
+        resultEl.textContent = "نتيجتك: " + lastPrize.label;
+        spinning = false;
+        spinBtn.disabled = false;
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  spinBtn.addEventListener("click", () => {
+    if (spinning) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    resultEl.textContent = "بتلف... 🎡";
+    animateSpin(6 + Math.floor(Math.random()*4), 3200 + Math.floor(Math.random()*900));
+  });
+
+  resetBtn.addEventListener("click", () => {
+    spinning = false;
+    spinBtn.disabled = false;
+    lastPrize = null;
+    angle = -Math.PI/2;
+    resultEl.textContent = "اضغط \"لف الآن\" 👆";
+    claimMsg.textContent = "";
+    drawWheel();
+  });
+
+  claimBtn.addEventListener("click", () => {
+    const name = document.getElementById("name").value.trim();
+    const contact = document.getElementById("contact").value.trim();
+
+    if (!lastPrize){
+      claimMsg.textContent = "لف العجلة الأول علشان نحدد الجائزة 🙂";
+      return;
+    }
+    if (!name || !contact){
+      claimMsg.textContent = "املأ الاسم ووسيلة التواصل.";
+      return;
+    }
+    // Demo only — replace with fetch() to your API
+    claimMsg.textContent = `تم! يا ${name} — تم تسجيل "${lastPrize.label}" وسيتم التواصل عبر: ${contact}`;
+  });
+
+  document.getElementById("scrollToWheel").addEventListener("click", () => {
+    document.getElementById("wheelCard").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  document.getElementById("scrollToForm").addEventListener("click", () => {
+    document.getElementById("leadForm").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  // initial draw
+  drawWheel();
+</script>
+</body>
+</html>
